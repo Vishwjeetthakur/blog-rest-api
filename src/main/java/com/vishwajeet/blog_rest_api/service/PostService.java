@@ -1,14 +1,13 @@
 package com.vishwajeet.blog_rest_api.service;
 
 import com.vishwajeet.blog_rest_api.dtos.PostDto;
-
-import java.util.List;
+import com.vishwajeet.blog_rest_api.dtos.PostResponse;
 
 public interface PostService {
 
     PostDto createPost(PostDto postDto);
 
-    List<PostDto> getAllPost(int pageNo, int pageSize);
+PostResponse getAllPost(int pageNo, int pageSize, String sortBy, String sortDir);
 
     PostDto getPostById(Long id);
 

@@ -1,11 +1,13 @@
 package com.vishwajeet.blog_rest_api.service.impl;
 
 import com.vishwajeet.blog_rest_api.dtos.PostDto;
+import com.vishwajeet.blog_rest_api.dtos.PostResponse;
 import com.vishwajeet.blog_rest_api.entity.Post;
 import com.vishwajeet.blog_rest_api.exception.ResourceNotFoundException;
 import com.vishwajeet.blog_rest_api.repository.PostRepository;
 import com.vishwajeet.blog_rest_api.service.PostService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,17 +31,30 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    public List<PostDto> getAllPost(int pageNo, int pageSize) {
+    public PostResponse getAllPost(int pageNo, int pageSize,String sortBy,String sortDir) {
 
-        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.ASC.name())
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+
+        Pageable pageable = PageRequest.of(pageNo, pageSize, sort);
 
         Page<Post> post = postRepository.findAll(pageable);
 
         List<Post> postList = post.getContent();
 
-        return postList.stream()
+        List<PostDto> content= postList.stream()
                 .map(this::postToPostDto)
                 .toList();
+        PostResponse postResponse = new PostResponse();
+        postResponse.setContent(content);
+        postResponse.setPageNo(post.getNumber());
+        postResponse.setPageSize(post.getSize());
+        postResponse.setTotalElements(post.getTotalElements());
+        postResponse.setTotalPages(post.getTotalPages());
+        postResponse.setLast(post.isLast());
+
+        return postResponse;
     }
     @Override
     public PostDto getPostById(Long id) {

@@ -1,7 +1,9 @@
 package com.vishwajeet.blog_rest_api.controller;
 
 import com.vishwajeet.blog_rest_api.dtos.PostDto;
+import com.vishwajeet.blog_rest_api.dtos.PostResponse;
 import com.vishwajeet.blog_rest_api.service.PostService;
+import com.vishwajeet.blog_rest_api.utils.AppConstans;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,32 +21,37 @@ public class PostController {
     }
 
     @PostMapping
-    public ResponseEntity<PostDto> createPost(@RequestBody PostDto postDto){
+    public ResponseEntity<PostDto> createPost(@RequestBody PostDto postDto) {
         return new ResponseEntity<>(postService.createPost(postDto), HttpStatus.CREATED);
     }
 
     @GetMapping
-    public ResponseEntity<List<PostDto>> getAllPosts(
-            @RequestParam(value = "pageNo", defaultValue = "0", required = false) int pageNo,
-            @RequestParam(value = "pageSize", defaultValue = "10", required = false) int pageSize){
-        List<PostDto> posts = postService.getAllPost(pageNo,pageSize);
-        return  ResponseEntity.ok(posts);
+    public ResponseEntity<PostResponse> getAllPosts(
+            @RequestParam(value = "pageNo", defaultValue = AppConstans.DEFAULT_PAGE_NUMBER, required = false) int pageNo,
+            @RequestParam(value = "pageSize", defaultValue = AppConstans.DEFAULT_PAGE_SIZE, required = false) int pageSize,
+            @RequestParam(value = "sortBy", defaultValue = AppConstans.DEFAULT_SORT_BY, required = false) String sortBy,
+            @RequestParam(value = "sortBy", defaultValue = AppConstans.DEFAULT_SORT_DIRECTION, required = false) String sortDir
+
+    ) {
+        PostResponse posts = postService.getAllPost(pageNo, pageSize, sortBy, sortDir);
+        return ResponseEntity.ok(posts);
     }
+
     @GetMapping("/{id}")
-    public ResponseEntity<PostDto> getPostById(@PathVariable(name = "id") Long id){
+    public ResponseEntity<PostDto> getPostById(@PathVariable(name = "id") Long id) {
         PostDto posts = postService.getPostById(id);
-        return  ResponseEntity.ok(posts);
+        return ResponseEntity.ok(posts);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PostDto> updatePost(@RequestBody PostDto postDto,@PathVariable(name = "id") long id){
-        return new ResponseEntity<>(postService.updatePost(postDto,id), HttpStatus.OK);
+    public ResponseEntity<PostDto> updatePost(@RequestBody PostDto postDto, @PathVariable(name = "id") long id) {
+        return new ResponseEntity<>(postService.updatePost(postDto, id), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deletePostById(@PathVariable(name = "id") Long id){
-       postService.deletePostById(id);
-        return  new ResponseEntity<>("Post entity deleted successfully.",HttpStatus.OK);
+    public ResponseEntity<String> deletePostById(@PathVariable(name = "id") Long id) {
+        postService.deletePostById(id);
+        return new ResponseEntity<>("Post entity deleted successfully.", HttpStatus.OK);
     }
 }
 
