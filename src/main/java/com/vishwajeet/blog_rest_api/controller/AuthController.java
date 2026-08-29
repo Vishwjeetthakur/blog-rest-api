@@ -1,5 +1,6 @@
 package com.vishwajeet.blog_rest_api.controller;
 
+import com.vishwajeet.blog_rest_api.dtos.JwtAuthResponse;
 import com.vishwajeet.blog_rest_api.dtos.LoginDto;
 import com.vishwajeet.blog_rest_api.dtos.RegisterDto;
 import com.vishwajeet.blog_rest_api.service.AuthService;
@@ -19,11 +20,17 @@ public class AuthController {
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
+
+
     @PostMapping(value = {"/login", "/signin"})
-    public ResponseEntity<String> login(@Valid @RequestBody LoginDto loginDto) {
-        String response = authService.login(loginDto);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<JwtAuthResponse> login(@Valid @RequestBody LoginDto loginDto) {
+        String token = authService.login(loginDto);
+        JwtAuthResponse jwtAuthResponse = new JwtAuthResponse();
+        jwtAuthResponse.setAccessToken(token);
+        return ResponseEntity.ok(jwtAuthResponse);
     }
+
+
     @PostMapping(value = {"/register", "/signup"})
     public ResponseEntity<String> register(@Valid @RequestBody RegisterDto registerDto) {
         String response = authService.register(registerDto);

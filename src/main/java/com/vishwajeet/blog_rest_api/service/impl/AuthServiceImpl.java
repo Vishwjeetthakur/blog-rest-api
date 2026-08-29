@@ -7,6 +7,7 @@ import com.vishwajeet.blog_rest_api.entity.User;
 import com.vishwajeet.blog_rest_api.exception.BlogAPIException;
 import com.vishwajeet.blog_rest_api.repository.RoleRepository;
 import com.vishwajeet.blog_rest_api.repository.UserRepository;
+import com.vishwajeet.blog_rest_api.security.JwtTokenProvider;
 import com.vishwajeet.blog_rest_api.service.AuthService;
 import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
@@ -26,14 +27,14 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
-    private final ModelMapper mapper;
+    private final JwtTokenProvider jwtTokenProvider;
 
-    public AuthServiceImpl(AuthenticationManager authenticationManager, UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder, ModelMapper mapper) {
+    public AuthServiceImpl(AuthenticationManager authenticationManager, UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder, JwtTokenProvider jwtTokenProvider) {
         this.authenticationManager = authenticationManager;
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
-        this.mapper = mapper;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     @Override
@@ -44,7 +45,10 @@ public class AuthServiceImpl implements AuthService {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-     return "User Login Successfully";
+        String token = jwtTokenProvider.generateToken(authentication);
+
+        return token;
+
     }
 
     @Override
