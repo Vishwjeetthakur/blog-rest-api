@@ -16,7 +16,7 @@ import java.util.List;
 
 @Tag(name = "Comment Resource", description = "CRUD REST APIs for Post Comments")
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 public class CommentController {
     private final CommentService commentService;
 
