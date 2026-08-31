@@ -51,13 +51,24 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http.csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth ->
-                        auth.requestMatchers(HttpMethod.GET,"/api/v1/**")
-                                .permitAll()
-                                .requestMatchers("/api/auth/v1/**").permitAll()
-                                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                                .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> auth
+                // 1. Explicit Auth endpoints (POST, GET, etc.)
+                        .requestMatchers("/api/*/auth/**", "/api/auth/**").permitAll()
+                // 2. Swagger / OpenAPI endpoints
+                .requestMatchers(
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html",
+                        "/swagger-resources/**",
+                        "/webjars/**"
+                ).permitAll()
+
+                // 3. Public Read Access
+                .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+
+                // 4. Everything else requires authentication (POST, PUT, DELETE)
+                .anyRequest().authenticated()
+        )
                 .exceptionHandling(ex->
                         ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
